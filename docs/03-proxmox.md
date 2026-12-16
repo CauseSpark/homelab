@@ -1,0 +1,45 @@
+# 03 Proxmox VE
+
+## Install
+
+- Proxmox VE 9.x on a small-form-factor PC, single NVMe disk, ext4.
+- Management address on the Servers VLAN (static), web UI on TCP 8006, reachable only from Trusted.
+- Installer written to USB with Rufus in **DD image mode** (copying the ISO onto a stick does not make it bootable).
+
+## Post-install
+
+1. **Repositories:** the enterprise repos need a subscription, so they were disabled and the no-subscription repo enabled. Package refresh then succeeded.
+2. **Updates:** full upgrade, including a kernel update and a reboot.
+3. **VLAN-aware bridge:** enabled on the main bridge so VMs can be tagged onto other VLANs:
+
+```
+iface vmbr0 inet static
+    ...
+    bridge-vlan-aware yes
+    bridge-vids 2-4094
+```
+
+## Verified
+
+- Web UI reachable from the Trusted VLAN, which proves the VLAN and firewall path.
+- End-to-end VLAN 35: a VM tagged 35 received a Media-VLAN DHCP lease (see the Jellyfin container doc).
+- Host reaches the internet from the Servers VLAN (package refresh, ping).
+- Bridge VLAN table shows the VLAN range on the bridge.
+
+## Containers and firewall
+
+- Services run as unprivileged LXC containers (Jellyfin, Tailscale node) rather than VMs. An earlier Jellyfin VM was deleted.
+- The password manager is the exception: it runs as a VM (Debian with Docker) on the Servers VLAN, for privacy and security isolation (decision D14). See [07 Vaultwarden](07-vaultwarden.md).
+- The datacenter firewall is on with Input DROP. Each container has its own firewall with narrow accept rules, for example Jellyfin's port from the gateway-allowed zones and from the Tailscale node only.
+- Containers get DHCP leases plus fixed-IP reservations by MAC in the gateway.
+- The VM has the guest agent installed. With SSH disabled on it, `qm guest exec <id> -- <command>` from the node shell is the way to run commands in it.
+- Shutdown order: shut down containers from the web UI, then the node.
+
+## Not yet verified
+
+- Hardware transcoding path for the media container; see the Jellyfin container doc.
+
+## Planned
+
+- RAM upgrade, backups, monitoring.
+- A VM-level firewall for the password manager VM.

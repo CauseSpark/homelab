@@ -1,0 +1,79 @@
+# Decisions
+
+## D1. Zone-based firewall with default deny
+**Context:** many device types with very different trust levels (admin PC, servers, cameras, TVs, guests).
+**Decision:** one zone per role, Block All between zones, narrow allow rules.
+**Trade-off:** more rules to maintain, but a compromised TV or camera cannot reach servers.
+
+## D2. VPN-only remote access
+**Decision:** no port forwarding. Remote access through Tailscale/WireGuard only; family reaches only the media node.
+**Trade-off:** depends on a VPN client on each device, in exchange for zero inbound attack surface.
+
+## D3. Servers and Media on separate VLANs
+**Decision:** the Proxmox host lives on Servers; media VMs are tagged onto Media through a trunk port.
+**Reason:** TVs and family devices only need the media service, not the infrastructure network.
+
+## D4. NAS kept offline by design
+**Decision:** skip all cloud and remote-access features, update manually, HTTPS-only UI from one zone.
+
+## D5. Tighten temporary rules after setup
+**Decision:** setup-time exceptions get their own named rule so they can be narrowed or removed. Example: the NAS UI rule dropped plain-HTTP access once HTTPS was confirmed working.
+
+## D6. Renumber management network last
+**Decision:** the default network and ISP passthrough are the highest lockout and outage risk, so they come last, with a rollback plan.
+
+## D7. Containers over VMs for services
+**Decision:** run Jellyfin and the Tailscale node as unprivileged LXC containers.
+**Reason:** lighter, and the iGPU can be shared for transcoding without passthrough.
+**Trade-off:** weaker isolation than a VM, so each container gets its own firewall and no extra privileges.
+
+## D8. A dedicated Tailscale node per shared service
+**Decision:** a small `ts-media` node forwards one port to Jellyfin; family would be shared only that node.
+**Reason:** shares go to a node, not a service, so keeping it tiny limits what a recipient can reach.
+**Trade-off:** one more container to maintain. Whether the policy file restricts shared recipients is unverified.
+
+## D9. Password manager self-hosted, tailnet-only
+**Decision:** Vaultwarden on the Servers VLAN, served over Tailscale HTTPS with no public exposure, encrypted backups to the NAS plus a USB drive, and a tested restore.
+**Trade-off:** the vault is only as available as the server; clients cache the vault read-only for offline use.
+
+## D10. Loopback bind plus Tailscale Serve for the vault
+**Decision:** bind the container to loopback and let `tailscale serve` provide HTTPS on the tailnet. Do not use Funnel.
+**Reason:** Docker-published ports bypass the host firewall; loopback plus Serve leaves nothing reachable except through the tailnet.
+
+## D11. Backups encrypted with a public key; private key on paper only
+**Decision:** the VM can encrypt but not decrypt its backups. The private key lives on paper in two places and never with the backup drive.
+**Trade-off:** a restore needs the paper key typed in, in exchange for a compromised VM or stolen backup disk not exposing the vault.
+
+## D12. Invite-only users
+**Decision:** open signups off after the first account; further users are invited from the admin page.
+**Trade-off:** an extra admin step per user, but no one reachable on the tailnet can self-register.
+
+## D13. No SSH on the password manager VM
+**Decision:** after the build, SSH is disabled and keys removed; maintenance goes through the hypervisor's guest agent.
+**Reason:** removes a login path to the machine holding the vault. The agent route was verified before and after a reboot.
+
+## D14. The password manager is a VM, not a container
+**Decision:** Vaultwarden runs in its own VM (Debian with Docker), an exception to D7.
+**Reason:** privacy and security. A VM has its own kernel and virtual disk, so it is isolated from the hypervisor and from the other services more strongly than an unprivileged container, which shares the host kernel. That matters most for the machine that holds every other secret.
+**Trade-off:** more memory and disk than a container, and one more machine to patch.
+
+## D15. Gateway reservation for the NAS address
+**Context:** firewall rules and the backup script match one NAS address, and a reset put the NAS back on DHCP.
+**Decision:** the gateway holds a fixed-IP reservation for the NAS in addition to any address set on the device, so a reset cannot move it.
+**Trade-off:** one more place to keep in sync, but rules, scripts and docs keep working after a reset.
+
+## D16. Rotate credentials through the vault and prove each with a fresh sign-in
+**Decision:** a homelab credential is rotated by generating a 24-character letters-and-digits password in the vault, pasting it into the device, and signing in again from a new session before the old one is closed. Nothing is typed from memory or sent in chat.
+**Reason:** a vault entry that never matched the device caused the NAS lockout.
+**Trade-off:** no symbols, so a device cannot reject an unexpected character; length makes up for it.
+**Handling:** a secret goes in as silent input (standard input or `read -rs`), never on a command line, in shell history, or in a screenshot.
+
+## D17. The owner's identity-provider account is the root of trust
+**Context:** the tailnet has no passwords of its own. Its admin console, policy and device approval sit behind the owner's Google login, which is also the recovery address for other accounts.
+**Decision:** that account gets a vault-generated password, 2-step verification, and recovery codes on paper (not in the vault).
+**Trade-off:** more care for one account, in exchange for protecting everything that trusts it.
+
+## D18. Lockout stays off for the media server's only admin
+**Context:** after repeated failures, a locked administrator cannot be unlocked from the web page. Recovery means stopping the service and editing its database.
+**Decision:** leave lockout off for the admin and rely on a long random password, hiding the admin from login screens, and reachability limited to the LAN zones and the tailnet. Non-admin users keep a limit.
+**Trade-off:** no automatic brake on guessing, accepted because guessing a long random password is not realistic and a self-inflicted lockout would be.

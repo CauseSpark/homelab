@@ -1,0 +1,20 @@
+# Never commit secrets, exports or backups
+*.unf
+*.backup
+*.bak
+*.env
+.env*
+*.key
+*.pem
+*.pfx
+*.p12
+*.ovpn
+*.conf
+id_*
+*.kdbx
+*.tfstate
+secrets/
+backups/
+configs/
+screenshots-raw/
+.DS_Store

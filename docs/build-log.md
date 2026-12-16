@@ -1,0 +1,75 @@
+# Build log: mistakes and fixes
+
+Real problems hit during the build and how they were resolved.
+
+| # | What happened | Cause | Fix / lesson |
+|---|---|---|---|
+| 1 | Switch showed devices on the wrong ports after re-cabling | The console's device and client lists lagged; the live port diagram was correct | Trust the live port diagram. Test one device at a time. |
+| 2 | Installer USB would not boot | The ISO was copied onto the stick as a file | Write it with Rufus in DD image mode |
+| 3 | Package updates failed on Proxmox | Enterprise repositories need a subscription | Disable them, enable the no-subscription repo |
+| 4 | NAS web UI would have been blocked from the admin PC | The NAS UI ports were not in any allow rule | Caught before setup; added a dedicated, named rule |
+| 5 | NAS DNS was set to the NAS's own planned address | Wrong field entry during the static-IP step | Caught on review before applying; set DNS to the gateway |
+| 6 | Firewall edit appeared not to apply | The policy list still showed two ports after the first attempt | Verified by reloading the live policy list, not by trusting the form |
+| 7 | Plain-HTTP NAS access left open | Rule allowed both ports during setup | Narrowed the rule to HTTPS only after confirming it worked (rule change verified in the policy list; blocked-port test from the PC pending) |
+| 8 | Console would not type `:` or `$` | Shift-modified keys did not register in the browser VNC console | Used unshifted characters (backtick, apostrophe, backslash) and `printf` octal for the colon; long-form flags instead of capital-letter flags |
+| 9 | Download script printed to screen instead of saving | Capital `-O` needs Shift; the flag was not applied | Used `--remote-name`; verified the checksum before running |
+| 10 | `su -` failed twice | `su` rejected the password while `sudo` worked, so root is probably disabled (the installer does this when the root password is left blank) | Used `sudo`; no root password needed |
+| 11 | Proxmox shutdown task errored early | Most likely the guest agent was not installed yet, so Proxmox could not ask the guest to power down | Installed qemu-guest-agent; shutdown and snapshots now quiesce cleanly |
+| 12 | Snapshot included RAM against the plan | The "Include RAM" box is ticked by default | Removed and retook a disk-only snapshot |
+| 13 | Tailscale could not start in the container | Unprivileged LXC lacks `/dev/net/tun` and the needed features | Added the TUN device passthrough and enabled `keyctl` and `nesting` |
+| 14 | A command reported the network interface did not exist | The container NIC was named `net0` in the wizard, but the guest expects `eth0`; my review of the confirm screen missed it | Renamed the interface to `eth0` and restarted. Check the interface name field explicitly. |
+| 15 | The container got a random DHCP address, not the reserved one | The reservation was not applied until the container was power-cycled | Confirmed the reservation by MAC, shut down and started the container |
+| 16 | The Tailscale SSH rule survived the first policy edit | A separate rule type lives in its own tab | Deleted it and read the policy back |
+| 17 | A note said MagicDNS was not enabled | I assumed it from earlier notes; the DNS page showed it already on | Read the live admin page before stating a setting |
+| 18 | Admin token line lost its closing quote | Copying from a pasted line cut off the last character | Found with `tail -c 8` piped through `cat -A`, fixed with `sed`. Check the end of a pasted line. |
+| 19 | The password hash vanished from the screen when the editor opened | The text was copied after the editor started, not before | Copy first, then open the editor |
+| 20 | NAS mount failed with a logon error | Wrong password in the credentials file | Reset the NAS account password and re-entered it through a hidden prompt, checking the length |
+| 21 | Looked for shared-folder creation in Control Panel | A vendor article described a different UGOS layout | It is in the Files app. Verify against the actual UI, not an article. |
+| 22 | NAS apps showed times 5 hours off | UGOS apps display UTC; the NAS clock itself is Eastern | Read app times as UTC |
+| 23 | Could not type a pipe in the VM console | Shifted characters fail in the browser console | Used SSH, then the node shell with `qm guest exec` |
+| 24 | A screenshot of environment variables included the admin token hash | The command printed every variable | It is a one-way hash on a tailnet-only service, so low risk. Crop or filter output before sharing. |
+| 25 | Printing worked from the phone but not the PC | The PC reaches the printer (on the ISP gateway's network) through the gateway, so only TCP 9100 helped | Tested with Test-NetConnection. This path will break when the ISP gateway goes to passthrough; move the printer to its own VLAN first. |
+| 26 | SSH from the PC timed out instead of being refused after SSH was disabled | Not identified (something drops the packets) | Harmless here; to understand during firewall cleanup |
+| 27 | VM account password sometimes fails first time | Not identified | Unresolved; do not store it in the vault until it works reliably |
+| 28 | The second user's phone first joined a separate tailnet of her own | Signing in with her own identity created a new tailnet instead of joining the invited one | Switched the phone to the invited tailnet and confirmed by the machine count. Check the machine list, not just that the invite was accepted. |
+| 29 | Her first password-manager registration showed "Load failed" | Probably the VPN dropping for a moment (unverified) | Worked on retry. |
+| 30 | She could open the vault but not Jellyfin remotely | The default-deny policy only had a grant for the vault node | Added a second narrow grant (TCP 8096 to the media node); her login then worked. The policy doing its job. |
+| 31 | I said from memory that Jellyfin locks accounts after a few failed logins | The profile screens showed lockout disabled on both accounts | Read the setting instead of recalling it. Admin lockout is deferred until unlock behavior is looked up, so the only admin cannot be locked out. |
+| 32 | Locked out of both NAS accounts | A vault entry was saved with a generated password before it was applied on the NAS, then guesses followed. No session was open and there was no saved copy or password history. | NAS hardware reset (reset hole, password-reset account with a blank password, then a wizard). Data, accounts, the backup share and snapshots survived. See the lessons below. |
+| 33 | After the reset the NAS web UI timed out from the admin PC | The reset put the NAS back on DHCP, so it took a new address. The firewall rules match one address, so they silently dropped the traffic. A timeout, not a refusal, pointed to a firewall drop. | A fixed-IP reservation in the gateway gave it the old address back. Rules and the backup script worked again with no rule edits. |
+| 34 | The gateway shows the NAS as a 2-bay model | It guesses the model from a fingerprint; the device is 4-bay | Cosmetic. Trust the device's own name. |
+| 35 | Clicking an admin's name on the gateway selected the row and offered Deactivate and Remove | The list uses row selection, not an edit panel | Cleared the selection and left it. A look-only step can still expose destructive bulk actions. |
+| 36 | No password option in the gateway's profile menu, and its "Identity" page was a sign-up page for an unrelated product | Account editing lives under the People page in this version | Found the editor there. Menus differ between versions; look before changing. |
+| 37 | Searches for the NAS password reset mostly returned another vendor's pages | Different products share keywords | Did not carry those steps over. Used the vendor's own manuals for sibling models and treated them as unverified until the reset worked. |
+| 38 | The password manager's hash command failed when fed a password through a pipe ("No such device or address") | It reads the password from a terminal device, and the hypervisor's guest agent has none | Gave it a pseudo-terminal with `script` and fed the input with short pauses. Tested with a dummy value first. |
+| 39 | The new admin password showed in plain text in a screenshot of the terminal | The terminal echoes what is pasted, and the result line was on the same screen | Treated it as exposed and rotated again, this time with silent input. Once a paste also landed in the chat box instead of the terminal, so click into the terminal first. |
+| 40 | Root-owning the two install files looked finished, but the install folder itself was still owned by the VM's user account | Whoever owns a folder can rename or replace files in it, whatever the files' owners | Listed the folder with hidden entries, root-owned the folder too, then re-ran a backup. |
+
+## Lessons
+
+- Verify against a live source before blaming hardware.
+- Review every address field before applying a network change on a device you manage over that network.
+- Make setup-time exceptions separate and named, so they are easy to remove.
+- Confirm a change by reading the result back, not by trusting that the click worked.
+- A text-mode installer may echo what you type, including passwords. Crop screenshots and change anything that was visible.
+- Check the install script's own checks (OS release, free space) before pressing Enter on third-party repositories.
+- Pin a server's address before anything depends on it; it is cheapest to change while nothing points at it.
+- Default-deny the overlay network too: replace the default allow-all with a narrow grant on day one.
+- Take a clean-baseline snapshot as soon as a service works.
+- Never copy a live SQLite file; use the application's own backup command.
+- Keep the decryption key off the machine being backed up (public key on the server, private key on paper).
+- Prove the way back in before closing a door: the guest agent was tested before SSH was disabled.
+- Test a closed signup with an address that was never invited.
+- Do a reboot test while you are present, not during the first power cut.
+- Change a credential and its vault entry together: generate it in the vault, paste it into the device, and prove it with a fresh sign-in. Never apply a value typed from memory, and never save an entry for a value that was not applied.
+- Keep an old session (or a second way in) open until the new credential is proven in a separate window.
+- A timeout rather than a refusal usually means a firewall drop. After any address change, check the rules pinned to the old address.
+- Read a setting before stating how it behaves.
+- Another vendor's or a sibling model's instructions are not proof for your device; mark them unverified.
+- After a recovery, re-test the whole dependent path (here the backup to the NAS), not only the login.
+- A physical reset button means anyone with physical access can reset an admin password. Disk encryption is what protects the data in that case.
+- Pass a secret as silent input (standard input or `read -rs`), never on a command line, in shell history, or in a screenshot. A terminal echoes pasted text, so click into the target window before pasting and clear the screen afterward.
+- Test a tool that needs a terminal with a dummy value before using a real secret.
+- Weigh what a protection costs: lockout on the only admin is a worse risk than guessing a long random password.
+- The identity provider account is the root of trust: protect it before anything it unlocks.
+- Check a folder's own owner, not just its files'; a listing needs hidden entries and the folder line to prove a hardening step.
