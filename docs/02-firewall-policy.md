@@ -14,6 +14,8 @@ Zone-based firewall on the gateway. Custom zones default to **Block All** betwee
 | Trusted to Media Jellyfin | Trusted | Media | TCP 8096 | Jellyfin from admin PC |
 | TVs to Media Jellyfin | TVs | Media | TCP 8096 | Jellyfin from smart TVs |
 | Trusted to Printer print | Trusted | Printer | TCP 631, 9100 | Printing |
+| Trusted to DNS console | Trusted | Servers (DNS server only) | TCP 5380 | DNS server web console |
+| Trusted to DNS | Trusted | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Servers to Cameras RTSP | Servers | Cameras | TCP 554 | Future NVR pulling camera streams |
 
 ## Internet blocks
@@ -43,9 +45,11 @@ A second layer sits inside the hypervisor. The Jellyfin container accepts its we
 
 ## To do
 
-- DNS rule to an internal filtering resolver in the Servers zone.
+- DNS rules for each remaining zone as it is switched to the internal resolver (see [08 DNS](08-dns.md)).
+- Tighten the source of the NAS UI and DNS rules, which currently match any address in Trusted.
+- Optional, last: block outbound DNS (53, 853) from everything except the DNS server.
 - Test the Cameras and Printer internet blocks with real devices.
 - Media to NAS rule for the media share.
 - Tighten the broad Trusted to Servers admin rule.
-- Find what the NAS contacts on the internet and restrict it.
+- Restrict what the NAS contacts on the internet (its DNS queries are being logged to find out).
 - Review the gateway's own settings: analytics level, and whether any cloud remote access should stay enabled.

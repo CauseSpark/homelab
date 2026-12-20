@@ -44,6 +44,15 @@ Real problems hit during the build and how they were resolved.
 | 38 | The password manager's hash command failed when fed a password through a pipe ("No such device or address") | It reads the password from a terminal device, and the hypervisor's guest agent has none | Gave it a pseudo-terminal with `script` and fed the input with short pauses. Tested with a dummy value first. |
 | 39 | The new admin password showed in plain text in a screenshot of the terminal | The terminal echoes what is pasted, and the result line was on the same screen | Treated it as exposed and rotated again, this time with silent input. Once a paste also landed in the chat box instead of the terminal, so click into the terminal first. |
 | 40 | Root-owning the two install files looked finished, but the install folder itself was still owned by the VM's user account | Whoever owns a folder can rename or replace files in it, whatever the files' owners | Listed the folder with hidden entries, root-owned the folder too, then re-ran a backup. |
+| 41 | SSH on the DNS container still answered after the SSH service was disabled | Socket activation: `ssh.socket` kept port 22 open | Masked both the socket and the service, then checked the listening ports |
+| 42 | The DNS console would not load from the admin PC | The allow rule for its port had been planned but never created | Created the named rule. Make the rule before the test, not after the timeout. |
+| 43 | The default admin login worked on the first visit | The product ships a known default password | Changed at once, new one generated in the vault, login re-proven from the vault copy |
+| 44 | A test domain was blocked for everyone right after install | The app's shipped example configuration was live | Replaced it with a reviewed baseline, then added the real lists |
+| 45 | The wrong query-log app was installed | Two similarly named apps; the MySQL one needs an external database server | Uninstalled it and installed the SQLite one |
+| 46 | The new DNS firewall rule had no effect | Source zone was set to the built-in "Internal" zone instead of Trusted | Changed the source to Trusted and re-tested with a lookup |
+| 47 | The admin PC ignored the DNS address handed out by DHCP | The Windows adapter had a manual public resolver with encrypted DNS, which overrides DHCP | Set the adapter back to automatic and read the effective servers back with the command line |
+| 48 | The browsers could still bypass the server | One browser had "secure DNS" on; in it, a wrong value (the console's own address) was also typed into the provider box | Cleared it and turned the feature off; checked the other browser |
+| 49 | My memory estimate for two block lists was 3 to 6 times too high | Guessed from list size instead of measuring | Measured about 100 MB extra; size from measurements |
 
 ## Lessons
 
@@ -73,3 +82,9 @@ Real problems hit during the build and how they were resolved.
 - Weigh what a protection costs: lockout on the only admin is a worse risk than guessing a long random password.
 - The identity provider account is the root of trust: protect it before anything it unlocks.
 - Check a folder's own owner, not just its files'; a listing needs hidden entries and the folder line to prove a hardening step.
+- Change a product's default credentials and review its shipped default configuration before anything depends on it.
+- A socket-activated service needs its socket unit disabled too, or the port stays open.
+- Create the allow rule before the test, and check that the zone you pick is the one you mean (similar names exist).
+- A device's own DNS setting, or a browser's secure-DNS setting, overrides what DHCP hands out. Read what the client actually uses.
+- Name the exact app when several have similar names.
+- Measure resource use before sizing a machine for it.

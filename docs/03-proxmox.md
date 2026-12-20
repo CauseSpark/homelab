@@ -28,7 +28,7 @@ iface vmbr0 inet static
 
 ## Containers and firewall
 
-- Services run as unprivileged LXC containers (Jellyfin, Tailscale node) rather than VMs. An earlier Jellyfin VM was deleted.
+- Services run as unprivileged LXC containers (Jellyfin, Tailscale node, DNS server) rather than VMs. The DNS server is described in [08 DNS](08-dns.md). An earlier Jellyfin VM was deleted.
 - The password manager is the exception: it runs as a VM (Debian with Docker) on the Servers VLAN, for privacy and security isolation (decision D14). See [07 Vaultwarden](07-vaultwarden.md).
 - The datacenter firewall is on with Input DROP. Each container has its own firewall with narrow accept rules, for example Jellyfin's port from the gateway-allowed zones and from the Tailscale node only.
 - Containers get DHCP leases plus fixed-IP reservations by MAC in the gateway.

@@ -77,3 +77,14 @@
 **Context:** after repeated failures, a locked administrator cannot be unlocked from the web page. Recovery means stopping the service and editing its database.
 **Decision:** leave lockout off for the admin and rely on a long random password, hiding the admin from login screens, and reachability limited to the LAN zones and the tailnet. Non-admin users keep a limit.
 **Trade-off:** no automatic brake on guessing, accepted because guessing a long random password is not realistic and a self-inflicted lockout would be.
+
+## D19. One DNS server for everything: Technitium
+**Context:** the network needs filtering for every device, a log of what each device asks for, different rules for different devices (the NAS must be treated differently from a laptop), and internal names later.
+**Decision:** a single Technitium DNS Server in its own container. It recurses from the root servers itself, validates DNSSEC, filters with the Advanced Blocking app, and will host the internal zone. No second filtering server and no gateway fallback DNS on the VLANs.
+**Reason:** per-client groups, a query log, zones and clustering in one tool. A gateway as fallback resolver would bypass filtering and the NAS block whenever the primary was down.
+**Trade-off:** if this container is down, name resolution on switched networks stops. Mitigations: start on boot, a snapshot, a clean baseline, and a second instance if it ever matters.
+
+## D20. Block in DNS, enforce in the firewall only if needed
+**Decision:** ads, threats and chosen websites are blocked in the DNS server's lists, per device group. Forcing devices to use it (blocking other resolvers at the firewall) is a separate, optional step, last.
+**Reason:** DNS lists are easy to change, per device, and visible in the log. Firewall rules stay few and named.
+**Trade-off:** a device with its own DNS setting can bypass the filter until that is closed; same-domain ads cannot be blocked this way.
