@@ -56,7 +56,7 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 | Jellyfin LXC on Media VLAN | Done (no libraries yet; waiting on NAS storage); second user can reach it remotely |
 | Tailscale remote access (default-deny policy, Jellyfin forwarder, two users with narrow grants) | Done; TV and extra devices pending |
 | Password manager (Vaultwarden VM, tailnet-only, 2FA, encrypted backups, restore and reboot tested, SSH off, two users with 2FA) | Done; homelab passwords and the admin token rotated in; install folder and files root-owned |
-| DNS server with ad and threat filtering (Technitium) | Running; Servers and Trusted networks use it, other networks pending |
+| DNS server with ad and threat filtering (Technitium) | Running; Servers, Trusted, Media and TVs use it; NAS blocked from its vendor's domains |
 | Photos, cameras, monitoring | Planned |
 | ISP gateway passthrough and management renumbering | Last step (outage and lockout risk) |
 

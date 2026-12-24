@@ -44,7 +44,10 @@ One DNS server for the whole network that resolves names itself, filters ads and
 |---|---|---|
 | Servers | Yes | Gateway DHCP hands out the DNS address (Auto DNS off) |
 | Trusted | Yes | Same, plus a firewall rule |
-| Media, TVs, TonieBox, Guest, Default | Not yet | One at a time: firewall rule, DHCP change, test |
+| Media | Yes | Firewall rule, DHCP change, container reboot |
+| TVs | Yes | Firewall rule, DHCP change, switch port set to the TVs network |
+| TonieBox, Guest | Not yet | Wireless only; waiting on an access point |
+| Default | Not yet | One at a time: firewall rule, DHCP change, test |
 | Cameras, Printer | Optional | Internet is already blocked for both |
 
 ## Firewall
@@ -54,7 +57,21 @@ One DNS server for the whole network that resolves names itself, filters ads and
 | Trusted to DNS console | Trusted | Servers (DNS server only) | TCP 5380 | Web console |
 | Trusted to DNS | Trusted | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 
+| Media to DNS | Media | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+| TVs to DNS | TVs | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+
 Devices on the Servers network reach it without a rule because they are in the same zone.
+
+## NAS block
+
+About four days of logs showed the NAS looking up only four names, all the vendor's (two domains): mostly a NAT-traversal host, then an online API, a relay gateway and a file service. No time-server names appeared. Both vendor domains are now in the `blocked` list of the NAS group, so only the NAS is affected. The log shows its lookups answered as blocked, and its local web page still loads.
+
+- Likely cost: the NAS's update check and app downloads may stop working (not yet tested). Lift the block to update.
+- Limit: this stops lookups by name only. Traffic sent straight to an IP address is not affected.
+
+## TV findings
+
+The smart TV tried to reach a third-party content-recognition service (it identifies what is on screen for advertising) and a logging host. The block lists refused both, and the TV's apps work. The service is also to be switched off in the TV's own settings.
 
 ## What DNS filtering cannot do
 
@@ -67,11 +84,12 @@ Devices on the Servers network reach it without a rule because they are in the s
 
 - Resolution and DNSSEC from the hypervisor, and resolution from the admin PC.
 - A known ad domain returns NXDOMAIN from the admin PC; an unlisted domain resolves.
+- Media containers resolve names and have a known ad domain refused; the media server loads at home and over the tailnet. The TV resolves, streams and signs in to the media server.
 - The NAS appears in the query log after the Servers network switched; the admin PC's real browsing appears, with tracking hosts blocked and the site's own hosts resolving.
 
 ## Planned
 
-- Watch the NAS's domains for a day or two, then block the vendor's cloud domain for the NAS only, with allow entries for anything it needs.
+- Check the NAS update function with the block in place.
 - Switch the remaining networks one at a time.
 - A blocked-sites list per device group, set when the list is chosen.
 - An internal zone (`home.arpa`) with names for the infrastructure, and reverse records.

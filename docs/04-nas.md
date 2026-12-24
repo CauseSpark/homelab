@@ -41,7 +41,7 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 
 ## Not yet verified
 
-- Outbound traffic: the gateway shows roughly 5 to 6 MB per day from the NAS to the internet. Its DNS queries now go to the internal DNS server and are logged. First finding: it repeatedly looks up a vendor cloud relay host (NAT-traversal traffic) even with the vendor's remote-access, dynamic-DNS and cloud-account features off and no switch for it found in the UI, and it pings public resolvers. Plan: log a day or two, then block the vendor domain for the NAS in DNS and check that updates and time sync still work.
+- Outbound traffic: the gateway showed roughly 5 to 6 MB per day from the NAS to the internet. About four days of DNS logs showed only the vendor's names (NAT-traversal traffic, an online API, a relay and a file service), even with the vendor's remote-access, dynamic-DNS and cloud-account features off. Both vendor domains are now blocked for the NAS in DNS (see [08 DNS](08-dns.md)). It also pings public resolvers by address, which DNS cannot stop. Whether the update check still works with the block is not tested.
 - Whether the HTTPS-only setting and the update-notification setting survived the reset (the HTTPS UI itself loaded fine).
 - Whether "Notify me" still contacts the vendor to check for updates. If so, outbound access will be restricted at the firewall.
 - Behavior of the temporary NVMe drive in the storage wizard.
@@ -59,4 +59,4 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 - Storage pool on dedicated NAS-grade drives.
 - UPS and clean-shutdown integration.
 - Backup target for Proxmox.
-- A DNS block for the vendor's cloud domain, for the NAS only, after the logging period.
+- Decide whether to block the NAS's internet access in the firewall as well.

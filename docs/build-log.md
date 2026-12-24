@@ -53,6 +53,9 @@ Real problems hit during the build and how they were resolved.
 | 47 | The admin PC ignored the DNS address handed out by DHCP | The Windows adapter had a manual public resolver with encrypted DNS, which overrides DHCP | Set the adapter back to automatic and read the effective servers back with the command line |
 | 48 | The browsers could still bypass the server | One browser had "secure DNS" on; in it, a wrong value (the console's own address) was also typed into the provider box | Cleared it and turned the feature off; checked the other browser |
 | 49 | My memory estimate for two block lists was 3 to 6 times too high | Guessed from list size instead of measuring | Measured about 100 MB extra; size from measurements |
+| 50 | A new DNS rule was about to be saved with protocol "All" | The form defaults to every protocol | Changed to TCP/UDP before saving |
+| 51 | Containers still used the gateway as DNS after a reboot | The firewall rule existed, but the network's DHCP DNS setting had not taken effect. A rule only permits; it does not point clients anywhere | Set and applied the network's DNS setting, rebooted, and read the resolver file back |
+| 52 | The TV had a correct address and DNS but no app worked | The DNS rule's destination zone was External, so it never matched | The DNS log showed no queries from the TV, which pointed at the firewall; set the destination zone to Servers |
 
 ## Lessons
 
@@ -88,3 +91,6 @@ Real problems hit during the build and how they were resolved.
 - A device's own DNS setting, or a browser's secure-DNS setting, overrides what DHCP hands out. Read what the client actually uses.
 - Name the exact app when several have similar names.
 - Measure resource use before sizing a machine for it.
+- A firewall rule and a DHCP setting are two separate changes; confirm both by reading what the client actually received.
+- An empty query log for a device means its lookups never arrive: look at the firewall before the block lists.
+- Check a rule's destination zone as carefully as its source zone.

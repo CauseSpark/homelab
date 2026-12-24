@@ -24,10 +24,13 @@ One /24 per VLAN, using the pattern `10.0.<vlan>.0/24` (example scheme for this 
 | 1 | Admin PC | Trusted (20) | none |
 | 2 | Proxmox host (trunk) | Servers (30) | Media (35) |
 | 3 | NAS | Servers (30) | none |
+| 4 | Smart TV | TVs (45) | none (PoE off) |
 | 9 | Uplink to gateway | unchanged | unchanged |
 
 The hypervisor port is a trunk so VMs can be placed on the Media VLAN by tag, while the host itself stays on Servers.
 
 ## Current limitation
+
+Wi-Fi still comes from the ISP gateway, so wireless devices are neither segmented nor DNS-filtered. A UniFi access point (to be bought) is needed to put wireless devices on their VLANs.
 
 The ISP gateway is still routing, so the network sits behind a double NAT. Moving the ISP gateway to IP passthrough is deliberately the last step: it takes the internet down briefly and is done on site.
