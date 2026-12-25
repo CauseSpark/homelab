@@ -28,6 +28,20 @@ A small unprivileged LXC on the Media VLAN that joins the tailnet and forwards o
 
 Why a separate node instead of putting Tailscale on the Jellyfin container: shares go to a node, so family can be given just this one small node and nothing else. Whether the tailnet policy governs access for a shared recipient is unverified and will be tested before relying on it.
 
+## `ts-admin` container (CT 105)
+
+A second small unprivileged LXC, on the Servers VLAN, that forwards admin pages to the owner's devices. Key expiry is disabled.
+
+| Page | Forward | State |
+|---|---|---|
+| Proxmox | `tailscale serve --bg --tcp=8006 tcp://<hypervisor-ip>:8006` | Works from a phone on cellular |
+| DNS console | `tailscale serve --bg --tcp=5380 tcp://<dns-ip>:5380` | Works from a phone on cellular |
+| NAS | raw TCP on 9443 | Removed: the NAS is managed from the PC. See [04 NAS](04-nas.md) |
+
+The tailnet policy already limits members to their own devices and the second user has no grant to this node, so no policy change was needed. That the second user is refused is **not yet tested**. The gateway web page is not forwarded yet.
+
+**Gap:** the network card has the firewall flag, but no container firewall rules have been set, unlike `ts-media`.
+
 ## Password manager node
 
 The Vaultwarden VM is its own node. `tailscale serve --bg --https=443` proxies the tailnet HTTPS name to loopback on the VM; it persists across reboot and is tailnet-only (not Funnel). See [07 Vaultwarden](07-vaultwarden.md). A grant for the second user (TCP 443 only) is in place; the photo library comes later.

@@ -24,7 +24,8 @@ One /24 per VLAN, using the pattern `10.0.<vlan>.0/24` (example scheme for this 
 | 1 | Admin PC | Trusted (20) | none |
 | 2 | Proxmox host (trunk) | Servers (30) | Media (35) |
 | 3 | NAS | Servers (30) | none |
-| 4 | Smart TV | TVs (45) | none (PoE off) |
+| 4 | Smart TV | TVs (45) | none (PoE off advised, not confirmed) |
+| 5 | Printer (fixed address) | Printer (46) | blocked (PoE off) |
 | 9 | Uplink to gateway | unchanged | unchanged |
 
 The hypervisor port is a trunk so VMs can be placed on the Media VLAN by tag, while the host itself stays on Servers.

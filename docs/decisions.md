@@ -88,3 +88,13 @@
 **Decision:** ads, threats and chosen websites are blocked in the DNS server's lists, per device group. Forcing devices to use it (blocking other resolvers at the firewall) is a separate, optional step, last.
 **Reason:** DNS lists are easy to change, per device, and visible in the log. Firewall rules stay few and named.
 **Trade-off:** a device with its own DNS setting can bypass the filter until that is closed; same-domain ads cannot be blocked this way.
+
+## D21. A separate forwarder node for admin pages
+**Context:** the owner wants admin pages from a phone. The media forwarder is the node shared with family.
+**Decision:** a second small node on the Servers network forwards named ports, one per page. No subnet router and no open inbound port.
+**Reason:** family access stays on a node that reaches only media, and each exposed page is listed explicitly. Second-factor sign-in was turned on for the hypervisor and the NAS first.
+**Trade-off:** anyone holding the owner's unlocked phone reaches the admin sign-in pages.
+
+## D22. The gateway console is for the trusted side only
+**Decision:** block the gateway's TCP 22, 80 and 443 from each custom zone except Trusted, rather than changing the zones' whole gateway default.
+**Reason:** DNS and DHCP keep working, and each rule is small enough to remove if something breaks.

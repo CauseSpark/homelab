@@ -46,7 +46,7 @@ One DNS server for the whole network that resolves names itself, filters ads and
 | Trusted | Yes | Same, plus a firewall rule |
 | Media | Yes | Firewall rule, DHCP change, container reboot |
 | TVs | Yes | Firewall rule, DHCP change, switch port set to the TVs network |
-| TonieBox, Guest | Not yet | Wireless only; waiting on an access point |
+| TonieBox, Guest | Set, untested | Firewall rule and DHCP change; network isolation on. No device until there is an access point |
 | Default | Not yet | One at a time: firewall rule, DHCP change, test |
 | Cameras, Printer | Optional | Internet is already blocked for both |
 
@@ -59,6 +59,8 @@ One DNS server for the whole network that resolves names itself, filters ads and
 
 | Media to DNS | Media | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | TVs to DNS | TVs | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+| Guest to DNS | Guest | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+| TonieBox to DNS | TonieBox | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 
 Devices on the Servers network reach it without a rule because they are in the same zone.
 

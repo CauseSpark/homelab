@@ -19,6 +19,11 @@ iface vmbr0 inet static
     bridge-vids 2-4094
 ```
 
+## Sign-in
+
+- Two-factor (TOTP) is on for the administrator, tested in a private window. Recovery keys are on paper. Neither the keys nor the secret should live only in the password manager, because that runs on this host.
+- The QR code showed as colored lines, probably the browser's fingerprinting protection (inferred), so the secret was typed into the authenticator by hand.
+
 ## Verified
 
 - Web UI reachable from the Trusted VLAN, which proves the VLAN and firewall path.
@@ -28,7 +33,7 @@ iface vmbr0 inet static
 
 ## Containers and firewall
 
-- Services run as unprivileged LXC containers (Jellyfin, Tailscale node, DNS server) rather than VMs. The DNS server is described in [08 DNS](08-dns.md). An earlier Jellyfin VM was deleted.
+- Services run as unprivileged LXC containers (Jellyfin, two Tailscale nodes, DNS server) rather than VMs. The DNS server is described in [08 DNS](08-dns.md). An earlier Jellyfin VM was deleted.
 - The password manager is the exception: it runs as a VM (Debian with Docker) on the Servers VLAN, for privacy and security isolation (decision D14). See [07 Vaultwarden](07-vaultwarden.md).
 - The datacenter firewall is on with Input DROP. Each container has its own firewall with narrow accept rules, for example Jellyfin's port from the gateway-allowed zones and from the Tailscale node only.
 - Containers get DHCP leases plus fixed-IP reservations by MAC in the gateway.

@@ -25,9 +25,13 @@ flowchart LR
     PVE --> CT1[Jellyfin LXC<br/>VLAN 35]
     PVE --> CT2[Tailscale node<br/>VLAN 35]
     PVE --> VM1[Vaultwarden VM<br/>Servers VLAN]
+    PVE --> CT3[DNS server LXC<br/>Servers VLAN]
+    PVE --> CT4[Admin forwarder LXC<br/>Servers VLAN]
+    SW -->|native Printer 46| PR[Printer]
     TS((Tailnet)) -.-> CT2
     TS -.-> VM1
     CT2 --> CT1
+    TS -.-> CT4
 ```
 
 ## Network zones
@@ -50,14 +54,18 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 | Component | Status |
 |---|---|
 | Gateway, switch, VLANs, zones | Done |
-| Firewall allow-rules (admin, NAS UI, Jellyfin, print, RTSP) | Done, partly untested |
+| Firewall allow-rules (admin, NAS UI, Jellyfin, print, DNS, RTSP) | Done and tightened; camera rules untested |
+| Gateway admin page blocked from other zones | Added; tested from Servers only |
+| Two-factor sign-in on Proxmox and the NAS | Done |
+| Printer on its own VLAN, printing from Trusted only | Done |
+| Admin pages over the tailnet (owner only) | Proxmox and DNS console work from a phone; NAS left to the PC |
 | Proxmox VE | Installed, VLAN-aware bridge enabled, per-container firewall on |
 | NAS (first-run setup, reserved IP, HTTPS-only UI rule, reset recovery) | Done; storage pool pending disk |
 | Jellyfin LXC on Media VLAN | Done (no libraries yet; waiting on NAS storage); second user can reach it remotely |
 | Tailscale remote access (default-deny policy, Jellyfin forwarder, two users with narrow grants) | Done; TV and extra devices pending |
 | Password manager (Vaultwarden VM, tailnet-only, 2FA, encrypted backups, restore and reboot tested, SSH off, two users with 2FA) | Done; homelab passwords and the admin token rotated in; install folder and files root-owned |
-| DNS server with ad and threat filtering (Technitium) | Running; Servers, Trusted, Media and TVs use it; NAS blocked from its vendor's domains |
-| Photos, cameras, monitoring | Planned |
+| DNS server with ad and threat filtering (Technitium) | Running; Servers, Trusted, Media and TVs use it, Guest and TonieBox set but untested; NAS blocked from its vendor's domains |
+| Documents, photos, media automation, cameras, monitoring, dashboard | Planned ([roadmap](docs/09-roadmap.md)) |
 | ISP gateway passthrough and management renumbering | Last step (outage and lockout risk) |
 
 ## Docs
@@ -70,5 +78,6 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 - [06 Tailscale](docs/06-tailscale.md)
 - [07 Vaultwarden](docs/07-vaultwarden.md)
 - [08 DNS](docs/08-dns.md)
+- [09 Roadmap](docs/09-roadmap.md)
 - [Decisions](docs/decisions.md)
 - [Build log: mistakes and fixes](docs/build-log.md)

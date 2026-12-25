@@ -12,9 +12,14 @@ The NAS holds data, so it should expose as little as possible: no cloud account,
 | Accounts | Custom non-default admin account plus a separate non-admin account for everyday use; long unique passwords generated in the password manager (rotated after a lockout, see below) |
 | Cloud / remote access / phone-app linking | Skipped |
 | Telemetry ("improvement program") | Declined |
-| Updates | "Notify me" instead of automatic install, so changes happen when I decide |
+| Updates | "Notify me" instead of automatic install, so changes happen when I decide. Updated to UGOS 1.22.1.0022 |
+| Two-factor sign-in | On, with an authenticator app. The emergency email was skipped; UGOS issues no backup codes |
 | Web UI | HTTPS only; the firewall rule now allows only the HTTPS port (plain-HTTP closure still to be confirmed from the admin PC) |
 | Storage pool | Deferred until the real disks are installed |
+
+## Phone access
+
+The web UI is used from the PC only. Over the tailnet the PC loaded it, one phone browser returned "plain HTTP request was sent to HTTPS port" (cause not identified), and another showed the NAS's own message to use a PC browser or the vendor app. The app was not installed, to keep the NAS away from vendor services.
 
 ## Firewall
 
