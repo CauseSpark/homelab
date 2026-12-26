@@ -98,3 +98,13 @@
 ## D22. The gateway console is for the trusted side only
 **Decision:** block the gateway's TCP 22, 80 and 443 from each custom zone except Trusted, rather than changing the zones' whole gateway default.
 **Reason:** DNS and DHCP keep working, and each rule is small enough to remove if something breaks.
+
+## D23. Keep the gateway's cloud remote access until the tailnet path is complete
+**Context:** the aim is VPN-only remote access. A tailnet forward to the gateway now works, but not from every phone browser.
+**Decision:** leave cloud remote access on for now. The account has a second factor and recovery codes. Analytics is off and the remembered sign-in lasts one day.
+**Trade-off:** one remote path to the gateway runs through the vendor's cloud until this is revisited.
+
+## D24. Block the NAS from the internet
+**Decision:** a firewall rule blocks all internet-bound traffic from the NAS, on top of the DNS block.
+**Reason:** DNS blocking cannot stop traffic sent straight to addresses.
+**Trade-off:** updates need the rule paused by hand, and new versions are not announced while it is on.

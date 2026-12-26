@@ -23,7 +23,7 @@ The web UI is used from the PC only. Over the tailnet the PC loaded it, one phon
 
 ## Firewall
 
-Only the Trusted zone can reach the NAS UI, and only on the HTTPS port. See [firewall policy](02-firewall-policy.md).
+Only the Trusted zone can reach the NAS UI, and only on the HTTPS port. The NAS itself is blocked from the internet; this was tested (its update check fails, the web page still loads). See [firewall policy](02-firewall-policy.md).
 
 ## Reset recovery
 
@@ -46,9 +46,9 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 
 ## Not yet verified
 
-- Outbound traffic: the gateway showed roughly 5 to 6 MB per day from the NAS to the internet. About four days of DNS logs showed only the vendor's names (NAT-traversal traffic, an online API, a relay and a file service), even with the vendor's remote-access, dynamic-DNS and cloud-account features off. Both vendor domains are now blocked for the NAS in DNS (see [08 DNS](08-dns.md)). It also pings public resolvers by address, which DNS cannot stop. Whether the update check still works with the block is not tested.
+- Outbound traffic: the gateway showed roughly 5 to 6 MB per day from the NAS to the internet. About four days of DNS logs showed only the vendor's names (NAT-traversal traffic, an online API, a relay and a file service), even with the vendor's remote-access, dynamic-DNS and cloud-account features off. Both vendor domains are now blocked for the NAS in DNS (see [08 DNS](08-dns.md)). It also pings public resolvers by address, which DNS cannot stop. A firewall rule now blocks its internet access as well, which also covers traffic sent to addresses.
 - Whether the HTTPS-only setting and the update-notification setting survived the reset (the HTTPS UI itself loaded fine).
-- Whether "Notify me" still contacts the vendor to check for updates. If so, outbound access will be restricted at the firewall.
+- Effect of the internet block on time sync. "Notify me" cannot see new updates while the block is on, so checking means pausing the rule.
 - Behavior of the temporary NVMe drive in the storage wizard.
 
 ## Storage plan
@@ -64,4 +64,3 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 - Storage pool on dedicated NAS-grade drives.
 - UPS and clean-shutdown integration.
 - Backup target for Proxmox.
-- Decide whether to block the NAS's internet access in the firewall as well.

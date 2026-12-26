@@ -46,7 +46,7 @@ One DNS server for the whole network that resolves names itself, filters ads and
 | Trusted | Yes | Same, plus a firewall rule |
 | Media | Yes | Firewall rule, DHCP change, container reboot |
 | TVs | Yes | Firewall rule, DHCP change, switch port set to the TVs network |
-| TonieBox, Guest | Set, untested | Firewall rule and DHCP change; network isolation on. No device until there is an access point |
+| IoT, Guest | Set, untested | Firewall rule and DHCP change; network isolation on. No device until there is an access point |
 | Default | Not yet | One at a time: firewall rule, DHCP change, test |
 | Cameras, Printer | Optional | Internet is already blocked for both |
 
@@ -60,7 +60,7 @@ One DNS server for the whole network that resolves names itself, filters ads and
 | Media to DNS | Media | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | TVs to DNS | TVs | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Guest to DNS | Guest | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
-| TonieBox to DNS | TonieBox | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+| IoT to DNS | IoT | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 
 Devices on the Servers network reach it without a rule because they are in the same zone.
 
@@ -68,8 +68,7 @@ Devices on the Servers network reach it without a rule because they are in the s
 
 About four days of logs showed the NAS looking up only four names, all the vendor's (two domains): mostly a NAT-traversal host, then an online API, a relay gateway and a file service. No time-server names appeared. Both vendor domains are now in the `blocked` list of the NAS group, so only the NAS is affected. The log shows its lookups answered as blocked, and its local web page still loads.
 
-- Likely cost: the NAS's update check and app downloads may stop working (not yet tested). Lift the block to update.
-- Limit: this stops lookups by name only. Traffic sent straight to an IP address is not affected.
+- Limit: this stops lookups by name only. A firewall rule now also blocks the NAS from the internet (see [firewall policy](02-firewall-policy.md)), so updating means lifting both.
 
 ## TV findings
 

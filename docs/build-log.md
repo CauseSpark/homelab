@@ -59,6 +59,9 @@ Real problems hit during the build and how they were resolved.
 | 53 | Every non-trusted zone could reach the gateway web page | The zones' default toward the gateway is Allow All, and only zone-to-zone traffic had been reviewed | One block rule per zone for TCP 22, 80, 443; from Servers the request went from answered to timed out |
 | 54 | A second-factor QR code showed as colored lines | Probably the browser's fingerprinting protection (inferred) | Typed the secret into the authenticator by hand |
 | 55 | The NAS page failed on a phone over the tailnet | The forward was fine (command line and PC browser loaded it). One phone browser sent plain HTTP (cause not identified); the NAS UI does not serve phone browsers | Use the NAS from the PC; removed the forward |
+| 56 | The admin forwarder accepted any inbound connection | Its network card had the firewall flag, but no container rules existed, unlike the media node | Enabled the container firewall with Input DROP; a ping that had answered was then lost |
+| 57 | A new allow rule would never have matched | It was created below the block rule it was meant to override | Reordered the two rules, then tested both the allowed and blocked source |
+| 58 | A static address sat inside the DHCP pool | The pool started at the address later given to the admin forwarder, which also holds a firewall permission | Moved the pool start to `.100` |
 
 ## Lessons
 

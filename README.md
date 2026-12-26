@@ -32,6 +32,7 @@ flowchart LR
     TS -.-> VM1
     CT2 --> CT1
     TS -.-> CT4
+    CT4 -.->|HTTPS only| GW
 ```
 
 ## Network zones
@@ -44,7 +45,7 @@ flowchart LR
 | Cameras | 40 | IP cameras (no internet) |
 | TVs | 45 | Smart TVs |
 | Printer | 46 | Printer (no internet) |
-| TonieBox | 47 | Kids' audio device |
+| IoT | 47 | Single-purpose Wi-Fi gadgets (kids' audio device, smart calendar) |
 | Guest | 50 | Guests, isolated |
 
 Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-firewall-policy.md).
@@ -55,16 +56,17 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 |---|---|
 | Gateway, switch, VLANs, zones | Done |
 | Firewall allow-rules (admin, NAS UI, Jellyfin, print, DNS, RTSP) | Done and tightened; camera rules untested |
-| Gateway admin page blocked from other zones | Added; tested from Servers only |
+| Gateway admin page blocked from other zones | Done, one exception for the admin forwarder; tested from Servers |
+| NAS blocked from the internet at the firewall | Done and tested |
 | Two-factor sign-in on Proxmox and the NAS | Done |
 | Printer on its own VLAN, printing from Trusted only | Done |
-| Admin pages over the tailnet (owner only) | Proxmox and DNS console work from a phone; NAS left to the PC |
+| Admin pages over the tailnet (owner only) | Proxmox, DNS console and gateway work from a phone; second user refused; NAS left to the PC |
 | Proxmox VE | Installed, VLAN-aware bridge enabled, per-container firewall on |
 | NAS (first-run setup, reserved IP, HTTPS-only UI rule, reset recovery) | Done; storage pool pending disk |
 | Jellyfin LXC on Media VLAN | Done (no libraries yet; waiting on NAS storage); second user can reach it remotely |
 | Tailscale remote access (default-deny policy, Jellyfin forwarder, two users with narrow grants) | Done; TV and extra devices pending |
 | Password manager (Vaultwarden VM, tailnet-only, 2FA, encrypted backups, restore and reboot tested, SSH off, two users with 2FA) | Done; homelab passwords and the admin token rotated in; install folder and files root-owned |
-| DNS server with ad and threat filtering (Technitium) | Running; Servers, Trusted, Media and TVs use it, Guest and TonieBox set but untested; NAS blocked from its vendor's domains |
+| DNS server with ad and threat filtering (Technitium) | Running; Servers, Trusted, Media and TVs use it, Guest and IoT set but untested; NAS blocked from its vendor's domains |
 | Documents, photos, media automation, cameras, monitoring, dashboard | Planned ([roadmap](docs/09-roadmap.md)) |
 | ISP gateway passthrough and management renumbering | Last step (outage and lockout risk) |
 

@@ -36,11 +36,14 @@ A second small unprivileged LXC, on the Servers VLAN, that forwards admin pages 
 |---|---|---|
 | Proxmox | `tailscale serve --bg --tcp=8006 tcp://<hypervisor-ip>:8006` | Works from a phone on cellular |
 | DNS console | `tailscale serve --bg --tcp=5380 tcp://<dns-ip>:5380` | Works from a phone on cellular |
+| Gateway | `tailscale serve --bg --tcp=443 tcp://<gateway-ip>:443` | Works from one phone browser; another reports it cannot connect (cause not identified). Needs the firewall allow rule |
 | NAS | raw TCP on 9443 | Removed: the NAS is managed from the PC. See [04 NAS](04-nas.md) |
 
-The tailnet policy already limits members to their own devices and the second user has no grant to this node, so no policy change was needed. That the second user is refused is **not yet tested**. The gateway web page is not forwarded yet.
+The tailnet policy already limits members to their own devices and the second user has no grant to this node, so no policy change was needed. Tested: the second user's phone loads Jellyfin and is refused on the admin pages.
 
-**Gap:** the network card has the firewall flag, but no container firewall rules have been set, unlike `ts-media`.
+Container firewall: on, Input DROP with no allow rules (the forwarder only makes outbound connections). Tested: a ping answered before and was lost after, and the pages still load over the tailnet.
+
+The gateway sign-in over this path uses a local admin account and shows a certificate warning, because the gateway's certificate does not match the tailnet address.
 
 ## Password manager node
 

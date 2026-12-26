@@ -19,7 +19,7 @@ Zone-based firewall on the gateway. Custom zones default to **Block All** betwee
 | Media to DNS | Media | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | TVs to DNS | TVs | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Guest to DNS | Guest | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
-| TonieBox to DNS | TonieBox | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+| IoT to DNS | IoT | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Servers to Cameras RTSP | Servers | Cameras | TCP 554 | Future NVR pulling camera streams |
 
 ## Internet blocks
@@ -28,8 +28,11 @@ Zone-based firewall on the gateway. Custom zones default to **Block All** betwee
 |---|---|
 | Block Cameras subnet internet access | Cameras cannot reach the internet |
 | Block Printer subnet internet access | Printer cannot reach the internet |
+| Block NAS to internet | The NAS address cannot open connections to the internet |
 
 The printer block is confirmed working (the rule shows recent hits). The camera block is untested until there is a camera.
+
+The NAS block was tested: its update check fails, its web page still loads from the admin PC, and other devices are unaffected. It matches an IPv4 address, so IPv6 was checked too and is off on the Servers network. To update the NAS, pause the rule, update, and turn it back on.
 
 ## Gateway admin blocks
 
@@ -37,18 +40,22 @@ The zone matrix showed every custom zone allowed to reach the gateway itself, an
 
 | Source zone | State |
 |---|---|
-| Servers | Tested: the request now times out, Trusted still loads the console |
+| Servers | Tested: the request times out (except from the admin forwarder, below), Trusted still loads the console |
 | TVs | Added; TV apps still work |
 | Printer | Added; printing still works |
-| Guest, TonieBox | Added; no device to test with |
+| Guest, IoT | Added; no device to test with |
 | Media | Added; Jellyfin still loads over the tailnet |
 | Cameras | Added; no camera to test with |
 
 The gateway warns that such a rule may break management traffic. It is safe here only because each rule names one non-management zone and three TCP ports.
 
+One exception: the admin forwarder's single address may reach TCP 443 on the gateway. The allow rule must sit above the Servers block. Tested: the forwarder gets an answer while the hypervisor still times out.
+
 ## Address-pinned rules
 
 The NAS UI and SMB rules match a single destination address. When the NAS came back from a reset on a different address, they dropped its traffic without any error (connections timed out). The fix was a gateway reservation for the old address, not a rule edit. A timeout rather than a refusal points to a firewall drop.
+
+An allow rule tied to an address also depends on nothing else getting that address. The Servers DHCP pool started on the admin forwarder's static address and was moved (see [network design](01-network-design.md)).
 
 ## Per-container rules (Proxmox)
 
@@ -64,11 +71,11 @@ A second layer sits inside the hypervisor. The Jellyfin container accepts its we
 
 ## To do
 
-- DNS for the default network (see [08 DNS](08-dns.md)); test Guest and TonieBox once there is an access point.
-- Test the gateway blocks for Guest, TonieBox and Cameras once there are devices.
+- DNS for the default network (see [08 DNS](08-dns.md)); test Guest and IoT once there is an access point.
+- Test the gateway blocks for Guest, IoT and Cameras once there are devices.
 - Tighten the source of the NAS UI and DNS rules, which currently match any address in Trusted.
 - Optional, last: block outbound DNS (53, 853) from everything except the DNS server.
 - Test the Cameras internet block with a real camera.
 - Media to NAS rule for the media share.
-- The NAS's vendor domains are blocked in DNS. Decide whether to also block its internet access in the firewall, which would stop traffic sent straight to IP addresses.
-- Review the gateway's own settings: analytics level, and whether any cloud remote access should stay enabled.
+- Turn off the gateway's cloud remote access (see [decisions](decisions.md) D23).
+- Firewall the password manager VM.
