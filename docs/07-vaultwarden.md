@@ -65,6 +65,7 @@ ports:   127.0.0.1:8080:80
 - The mobile app on both phones is pointed at the self-hosted server.
 - Homelab passwords are moved in as each is rotated, with the vault entry and the device kept in step (see [decisions](decisions.md) D16). Done: Jellyfin admin, NAS admin, user and backup-share account, Proxmox root, the router's local admin and cloud owner account, the admin-page token (below), and the owner's identity-provider account.
 - After the NAS reset (see [04 NAS](04-nas.md)), a manual backup run re-proved the NAS copy.
+- The VM's hypervisor firewall drops unsolicited inbound traffic (DHCP allowed). Sign-in over the tailnet and a manual backup, local and NAS, both passed with it on.
 
 ## Admin page token
 

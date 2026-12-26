@@ -57,9 +57,11 @@ The NAS UI and SMB rules match a single destination address. When the NAS came b
 
 An allow rule tied to an address also depends on nothing else getting that address. The Servers DHCP pool started on the admin forwarder's static address and was moved (see [network design](01-network-design.md)).
 
-## Per-container rules (Proxmox)
+## Per-guest rules (Proxmox)
 
 A second layer sits inside the hypervisor. The Jellyfin container accepts its web port only from the Trusted and TVs zones and from the Tailscale node. This was tested blocked before the rule and open after.
+
+The admin forwarder and the password manager VM drop all unsolicited inbound traffic and have no allow rules, because both are reached over connections they start themselves. Each was tested with a ping that answered before and was lost after. The password manager still signed in from a phone, and a manual backup still produced both copies.
 
 ## Principles
 
@@ -78,4 +80,3 @@ A second layer sits inside the hypervisor. The Jellyfin container accepts its we
 - Test the Cameras internet block with a real camera.
 - Media to NAS rule for the media share.
 - Turn off the gateway's cloud remote access (see [decisions](decisions.md) D23).
-- Firewall the password manager VM.
