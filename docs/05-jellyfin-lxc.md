@@ -25,7 +25,7 @@ Media server running as an unprivileged LXC container (CT 101) on Proxmox, place
 - The account made by the first-run wizard is the administrator. Its password was rotated and stored in the password manager.
 - A separate non-admin user exists for the second household member. Remote connections are allowed, it is hidden from login screens, and live TV and recording management are meant to be off (set by the owner; the individual toggles were not re-checked here).
 - Lockout: the setting showed disabled on the admin and the first user. For the admin it stays off by design (see [decisions](decisions.md) D18), because a locked administrator can only be recovered by editing the database. A non-admin user has a limit of 5. The admin account is hidden from login screens, so sign-in is manual.
-- Optional later: a separate non-admin user for the owner's own watching.
+- Each person who watches gets their own non-admin account, so progress is kept apart. The TV is signed in to those accounts, not the administrator's. Age limits can be set per account.
 
 ## Verified
 

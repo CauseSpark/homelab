@@ -72,7 +72,7 @@ About four days of logs showed the NAS looking up only four names, all the vendo
 
 ## TV findings
 
-The smart TV tried to reach a third-party content-recognition service (it identifies what is on screen for advertising) and a logging host. The block lists refused both, and the TV's apps work. The service is also to be switched off in the TV's own settings.
+The smart TV tried to reach a third-party content-recognition service (it identifies what is on screen for advertising) and a logging host. The block lists refused both, and the TV's apps work. The service is also switched off in the TV's own settings.
 
 ## What DNS filtering cannot do
 

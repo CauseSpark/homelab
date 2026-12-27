@@ -15,7 +15,7 @@ The NAS holds data, so it should expose as little as possible: no cloud account,
 | Updates | "Notify me" instead of automatic install, so changes happen when I decide. Updated to UGOS 1.22.1.0022 |
 | Two-factor sign-in | On, with an authenticator app. The emergency email was skipped; UGOS issues no backup codes |
 | Web UI | HTTPS only; the firewall rule now allows only the HTTPS port (plain-HTTP closure still to be confirmed from the admin PC) |
-| Storage pool | Deferred until the real disks are installed |
+| Storage pool | A temporary single-SSD Btrfs volume; the real pool waits for the drives |
 
 ## Phone access
 
@@ -63,4 +63,4 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 
 - Storage pool on dedicated NAS-grade drives.
 - UPS and clean-shutdown integration.
-- Backup target for Proxmox.
+- Move the hypervisor backups (see [03 Proxmox](03-proxmox.md)) to the real pool.

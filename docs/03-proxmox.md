@@ -24,6 +24,19 @@ iface vmbr0 inet static
 - Two-factor (TOTP) is on for the administrator, tested in a private window. Recovery keys are on paper. Neither the keys nor the secret should live only in the password manager, because that runs on this host.
 - The QR code showed as colored lines, probably the browser's fingerprinting protection (inferred), so the secret was typed into the authenticator by hand.
 
+## Backups
+
+| Item | Setting |
+|---|---|
+| Target | An SMB share on the NAS, with its own non-admin account that reaches only that share |
+| Job | Daily 02:00, all guests (new ones are included), snapshot mode, zstd |
+| Retention | 7 daily, 4 weekly, set on the storage |
+| Protection | NAS snapshots of the share, daily 05:00, kept 30 days |
+
+Tested: a full job run finished OK, and the password manager VM was restored from it under a new ID. The copy's network card was removed before it started, so it could not clash with the original. Its database was there and the service came up healthy. The copy was then destroyed.
+
+Limits: the archives are not encrypted and contain the guests' keys. The NAS volume is currently a single SSD. Nothing announces a failed job yet.
+
 ## Verified
 
 - Web UI reachable from the Trusted VLAN, which proves the VLAN and firewall path.
@@ -46,5 +59,4 @@ iface vmbr0 inet static
 
 ## Planned
 
-- RAM upgrade, backups, monitoring.
-- A VM-level firewall for the password manager VM.
+- RAM upgrade, monitoring, a notification when a backup fails.

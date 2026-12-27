@@ -3,10 +3,9 @@
 ## Next, in order
 
 1. Finish firewall cleanup: turn off the gateway's cloud remote access once the tailnet path works in the preferred phone browser.
-2. Blocked-websites list (still to be chosen) and DNS extras: default network, local names, HTTPS console.
-3. Small checks: TV switch port, TV vendor recognition service off, restore drill from the offline USB.
-4. Automatic hypervisor backups to the NAS with a test restore, then a UPS with clean shutdown.
-5. Hardware: 512 GB NVMe in the free slot and a second memory module (32 GB DDR4-3200 SODIMM suggested, 48 GB total). NAS drives after that.
+2. A notification for failed backups, then a UPS with clean shutdown.
+3. DNS extras left over: HTTPS console, the DNS container's firewall. Skipped for now: a blocked-websites list, local names, and the default network (nothing is on it).
+4. Hardware: 512 GB NVMe in the free slot and a second memory module (32 GB DDR4-3200 SODIMM suggested, 48 GB total). NAS drives after that.
 
 ## Then, services
 
