@@ -35,7 +35,13 @@ iface vmbr0 inet static
 
 Tested: a full job run finished OK, and the password manager VM was restored from it under a new ID. The copy's network card was removed before it started, so it could not clash with the original. Its database was there and the service came up healthy. The copy was then destroyed.
 
-Limits: the archives are not encrypted and contain the guests' keys. The NAS volume is currently a single SSD. Nothing announces a failed job yet.
+Limits: the archives are not encrypted and contain the guests' keys. The NAS volume is currently a single SSD. Alerts cannot be sent if the host itself is off or frozen.
+
+## Failure alerts
+
+Two webhook targets (a phone push service and a chat channel) and one matcher: type `vzdump` and severity `error`. Successful backups stay quiet. The message is a fixed line with the severity only, so no host names or logs leave the network. The channel name and webhook address are secrets, kept in the password manager and in the targets' secret fields.
+
+Tested: each target's test button, then a backup made to fail on purpose (`--script /bin/false`), which reached both.
 
 ## Verified
 
@@ -59,4 +65,4 @@ Limits: the archives are not encrypted and contain the guests' keys. The NAS vol
 
 ## Planned
 
-- RAM upgrade, monitoring, a notification when a backup fails.
+- RAM upgrade, monitoring (including a check from outside this host).
