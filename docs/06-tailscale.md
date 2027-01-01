@@ -14,7 +14,9 @@ Remote access with no open inbound ports. Devices reach services only over the t
 - Key expiry is disabled on server nodes so they do not drop off the tailnet.
 - MagicDNS is on (Override DNS servers stays off) and HTTPS certificates are enabled, because the password manager needs HTTPS. Enabling certificates publishes node and tailnet names to the public Certificate Transparency log.
 
-## `ts-media` container (CT 102)
+## `ts-media` node (CT 102, `tailscale-media-ct`)
+
+Before the two containers were renamed in Proxmox, automatic machine naming was turned off for both nodes, so a restart cannot change their tailnet names.
 
 A small unprivileged LXC on the Media VLAN that joins the tailnet and forwards one TCP port to Jellyfin.
 
@@ -28,7 +30,7 @@ A small unprivileged LXC on the Media VLAN that joins the tailnet and forwards o
 
 Why a separate node instead of putting Tailscale on the Jellyfin container: shares go to a node, so family can be given just this one small node and nothing else. Whether the tailnet policy governs access for a shared recipient is unverified and will be tested before relying on it.
 
-## `ts-admin` container (CT 105)
+## `ts-admin` node (CT 105, `tailscale-admin-ct`)
 
 A second small unprivileged LXC, on the Servers VLAN, that forwards admin pages to the owner's devices. Key expiry is disabled.
 

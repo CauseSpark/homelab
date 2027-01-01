@@ -108,3 +108,17 @@
 **Decision:** a firewall rule blocks all internet-bound traffic from the NAS, on top of the DNS block.
 **Reason:** DNS blocking cannot stop traffic sent straight to addresses.
 **Trade-off:** updates need the rule paused by hand, and new versions are not announced while it is on.
+
+## D25. Name guests for the app and the type
+**Decision:** every guest is `<app>-ct` or `<app>-vm`. Tailnet node names stay as they were.
+**Reason:** the list shows what each one is at a glance, without breaking connections that use node names.
+
+## D26. Apps and databases on the hypervisor, files on the NAS
+**Decision:** large files go to a NAS share; the application and its database stay in the VM.
+**Reason:** the hypervisor disk is small, and a database over a network share is a reliability risk.
+**Trade-off:** the service depends on the NAS, and the guest backup no longer covers those files.
+
+## D27. Put off encrypting backups and the document share
+**Context:** backups to a file share cannot be encrypted by Proxmox; that needs Proxmox Backup Server. NAS folder encryption needs a manual unlock after an ordinary restart.
+**Decision:** leave both unencrypted for now and load only test or non-sensitive documents.
+**Trade-off:** revisit when the drives arrive, before anything sensitive goes in.

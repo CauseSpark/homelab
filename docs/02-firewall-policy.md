@@ -16,6 +16,7 @@ Zone-based firewall on the gateway. Custom zones default to **Block All** betwee
 | Trusted to Printer print | Trusted | Printer | TCP 631, 9100 | Printing |
 | Trusted to DNS console | Trusted | Servers (DNS server only) | TCP 5380 | DNS server web console |
 | Trusted to DNS | Trusted | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
+| Trusted to Paperless | Trusted | Servers (document VM only) | TCP 8000 | Document web UI |
 | Media to DNS | Media | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | TVs to DNS | TVs | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Guest to DNS | Guest | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
@@ -64,6 +65,8 @@ A second layer sits inside the hypervisor. The Jellyfin container accepts its we
 The admin forwarder and the password manager VM drop all unsolicited inbound traffic and have no allow rules, because both are reached over connections they start themselves. Each was tested with a ping that answered before and was lost after. The password manager still signed in from a phone, and a manual backup still produced both copies.
 
 The DNS server container also drops inbound traffic except DNS from the VLANs and its console from Trusted and the admin forwarder (see [08 DNS](08-dns.md)).
+
+The document VM drops inbound traffic except its web port from Trusted (see [10 Documents](10-paperless.md)).
 
 ## Principles
 

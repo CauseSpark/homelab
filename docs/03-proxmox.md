@@ -37,6 +37,8 @@ Tested: a full job run finished OK, and the password manager VM was restored fro
 
 Limits: the archives are not encrypted and contain the guests' keys. The NAS volume is currently a single SSD. Alerts cannot be sent if the host itself is off or frozen.
 
+Files that a guest keeps on a NAS share are not part of its archive (see [10 Documents](10-paperless.md)).
+
 ## Failure alerts
 
 Two webhook targets (a phone push service and a chat channel) and one matcher: type `vzdump` and severity `error`. Successful backups stay quiet. The message is a fixed line with the severity only, so no host names or logs leave the network. The channel name and webhook address are secrets, kept in the password manager and in the targets' secret fields.
@@ -53,10 +55,11 @@ Tested: each target's test button, then a backup made to fail on purpose (`--scr
 ## Containers and firewall
 
 - Services run as unprivileged LXC containers (Jellyfin, two Tailscale nodes, DNS server) rather than VMs. The DNS server is described in [08 DNS](08-dns.md). An earlier Jellyfin VM was deleted.
-- The password manager is the exception: it runs as a VM (Debian with Docker) on the Servers VLAN, for privacy and security isolation (decision D14). See [07 Vaultwarden](07-vaultwarden.md).
+- Two services run as VMs (Debian with Docker) on the Servers VLAN: the password manager, for privacy and security isolation (decision D14, see [07 Vaultwarden](07-vaultwarden.md)), and Paperless (see [10 Documents](10-paperless.md)).
+- Guests are named for the app and the type (decision D25): `jellyfin-ct`, `tailscale-media-ct`, `vaultwarden-vm`, `technitium-ct`, `tailscale-admin-ct`, `paperless-vm`.
 - The datacenter firewall is on with Input DROP. Each container has its own firewall with narrow accept rules, for example Jellyfin's port from the gateway-allowed zones and from the Tailscale node only.
 - Containers get DHCP leases plus fixed-IP reservations by MAC in the gateway.
-- The VM has the guest agent installed. With SSH disabled on it, `qm guest exec <id> -- <command>` from the node shell is the way to run commands in it.
+- The VMs have the guest agent installed. With no SSH on them, `qm guest exec <id> -- <command>` from the node shell is the way to run commands in it.
 - Shutdown order: shut down containers from the web UI, then the node.
 
 ## Not yet verified

@@ -62,6 +62,11 @@ Real problems hit during the build and how they were resolved.
 | 56 | The admin forwarder accepted any inbound connection | Its network card had the firewall flag, but no container rules existed, unlike the media node | Enabled the container firewall with Input DROP; a ping that had answered was then lost |
 | 57 | A new allow rule would never have matched | It was created below the block rule it was meant to override | Reordered the two rules, then tested both the allowed and blocked source |
 | 58 | A static address sat inside the DHCP pool | The pool started at the address later given to the admin forwarder, which also holds a firewall permission | Moved the pool start to `.100` |
+| 59 | The new VM had a DHCP address although a static one was planned | The installer configured the network by itself and never asked | Set the static address after install, then check address, DNS and a name lookup |
+| 60 | Names stopped resolving after setting the static address | The DNS server line had come from DHCP | Added it to `resolv.conf` and checked that it survived a reboot |
+| 61 | Shift and Ctrl did not work in the VM console | Probably the browser or console tab (not verified) | Used keys without modifiers, then ran commands through the guest agent |
+| 62 | The document web page timed out from the admin PC | Default-deny between zones and no allow rule yet | Added a rule for that one address and port |
+| 63 | Documents stayed down after a reboot | Docker started before the network share had mounted; ordering on the general remote-filesystem target was not enough | Ordered Docker after the share's own mount unit; the next reboot passed |
 
 ## Lessons
 

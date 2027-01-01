@@ -44,6 +44,13 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 - The backup account's password was rotated after the reset. The VM's credentials file is rewritten from standard input, so the new value never appears in a command line, shell history or on screen, and a manual backup run proved it.
 - UGOS apps (Files, Recycle Bin) show times in UTC even though the NAS clock is set to Eastern. The snapshot plans run on local time, which fits the "latest snapshot" ages.
 
+## Document share
+
+- A dedicated shared folder and non-admin account for Paperless; the document VM keeps it mounted.
+- Folder encryption and the recycle bin were chosen off. Snapshot plan daily 05:00, 30 days, first snapshot taken.
+- Only the application should rename, move or delete files in it.
+- Folder encryption would need a manual unlock after an ordinary restart, so it was put off (decision D27).
+
 ## Not yet verified
 
 - Outbound traffic: the gateway showed roughly 5 to 6 MB per day from the NAS to the internet. About four days of DNS logs showed only the vendor's names (NAT-traversal traffic, an online API, a relay and a file service), even with the vendor's remote-access, dynamic-DNS and cloud-account features off. Both vendor domains are now blocked for the NAS in DNS (see [08 DNS](08-dns.md)). It also pings public resolvers by address, which DNS cannot stop. A firewall rule now blocks its internet access as well, which also covers traffic sent to addresses.
@@ -54,7 +61,7 @@ The admin password was lost (a vault entry that was never applied) with no sessi
 ## Storage plan
 
 - Four matching NAS-grade CMR drives. RAID 5 gives about three drives of usable space; RAID 6 gives two and survives two failures (to revisit before buying).
-- Photo library and camera recordings live on the NAS; service configs and databases stay on the hypervisor.
+- Photo library and camera recordings live on the NAS; documents live there too; service configs and databases stay on the hypervisor.
 - RAID is not a backup: a Btrfs snapshot schedule, a Recycle Bin test and an off-device backup come first.
 - Risk: services that depend on the NAS (recordings) must not fill the hypervisor disk if the mount is missing.
 - Clean shutdown goes through the NAS web UI, not the power button.
