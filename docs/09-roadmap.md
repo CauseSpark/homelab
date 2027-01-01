@@ -3,8 +3,8 @@
 ## Next, in order
 
 1. Finish firewall cleanup: turn off the gateway's cloud remote access once the tailnet path works in the preferred phone browser.
-2. A UPS with clean shutdown.
-3. DNS extras left over: HTTPS console, the DNS container's firewall. Skipped for now: a blocked-websites list, local names, and the default network (nothing is on it).
+2. A UPS with clean shutdown, once one is bought (skipped for now).
+3. DNS extras left over: HTTPS console. Skipped for now: a blocked-websites list, local names, and the default network (nothing is on it).
 4. Hardware: 512 GB NVMe in the free slot and a second memory module (32 GB DDR4-3200 SODIMM suggested, 48 GB total). NAS drives after that.
 
 ## Then, services

@@ -9,7 +9,7 @@ One DNS server for the whole network that resolves names itself, filters ads and
 - An unprivileged Debian 13 LXC container on the Servers VLAN, with a static address outside the DHCP pool. One core, 2 GB RAM (raised from 1 GB; about 200 MB was in use with both block lists loaded, so it can be lowered later), 512 MB swap, 8 GB disk, nesting on, starts on boot.
 - Technitium DNS Server 15.6.2, installed with the vendor's installer after reading the whole script. The installer adds a .NET runtime, stops `systemd-resolved` and points the container's own resolver at itself.
 - No root password is set. Access is through the hypervisor (`pct enter`). SSH is masked, both the service and its socket (see the build log: the socket alone kept port 22 open).
-- The container's own Proxmox firewall is off for now. Planned: DNS from the zones that need it, console from Trusted only.
+- The container's own Proxmox firewall is on, inbound default drop. DNS (TCP/UDP 53) is accepted from the VLAN address range; the console (TCP 5380) from Trusted and from the admin forwarder only. Tested: a ping is dropped, lookups from the admin PC work, the TV's apps work, and the console loads from the PC and over the tailnet. A new network outside that range, including the default one, needs a rule here before it can use this server.
 - A snapshot taken before installing the server exists and is deleted once everything has been proven.
 
 ## Server settings
@@ -94,5 +94,5 @@ The smart TV tried to reach a third-party content-recognition service (it identi
 - Switch the remaining networks one at a time.
 - A blocked-sites list per device group, set when the list is chosen.
 - An internal zone (`home.arpa`) with names for the infrastructure, and reverse records.
-- HTTPS for the console; narrow Proxmox firewall rules for the container.
+- HTTPS for the console.
 - Optional: block outbound DNS from everything except the DNS server.

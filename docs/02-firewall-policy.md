@@ -63,6 +63,8 @@ A second layer sits inside the hypervisor. The Jellyfin container accepts its we
 
 The admin forwarder and the password manager VM drop all unsolicited inbound traffic and have no allow rules, because both are reached over connections they start themselves. Each was tested with a ping that answered before and was lost after. The password manager still signed in from a phone, and a manual backup still produced both copies.
 
+The DNS server container also drops inbound traffic except DNS from the VLANs and its console from Trusted and the admin forwarder (see [08 DNS](08-dns.md)).
+
 ## Principles
 
 1. Default deny between zones. Every exception is a named rule with a documented reason.
