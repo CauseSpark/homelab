@@ -122,3 +122,14 @@
 **Context:** backups to a file share cannot be encrypted by Proxmox; that needs Proxmox Backup Server. NAS folder encryption needs a manual unlock after an ordinary restart.
 **Decision:** leave both unencrypted for now and load only test or non-sensitive documents.
 **Trade-off:** revisit when the drives arrive, before anything sensitive goes in.
+
+## D28. One VM per application where practical
+**Decision:** give each new application its own small VM.
+**Reason:** a fault or compromise stays with one application, and each can be restored alone.
+**Trade-off:** more memory and more systems to update. Larger additions wait for the memory upgrade, and sizes get reviewed after a few days of real use.
+
+## D29. Check the password manager with an outbound heartbeat
+**Context:** the password VM accepts no inbound connections.
+**Decision:** the VM pushes a heartbeat to the uptime checker only while its container is healthy.
+**Reason:** nothing has to be opened on the most sensitive guest.
+**Trade-off:** it proves the container is healthy, not that the tailnet path to it works.

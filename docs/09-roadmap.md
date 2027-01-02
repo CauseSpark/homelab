@@ -12,13 +12,14 @@
 
 | Service | Purpose | Placement |
 |---|---|---|
-| Portainer (Paperless-ngx is running, see [10 Documents](10-paperless.md)) | Container management | The Paperless VM |
-| Netdata, Uptime Kuma | Host metrics (no cloud, telemetry off); uptime checks | Host and a tools VM |
+| Netdata (Portainer and Uptime Kuma are running, see [11 Monitoring](11-monitoring.md)) | Host metrics (no cloud, telemetry off) | Host |
 | Jellyfin extras | Theme, Media Bar, Intro Skipper; Moonfin and Wholphin TV clients to test | Media container |
-| iSponsorBlockTV | Skips sponsor segments on the TV's YouTube app | Tools VM |
+| iSponsorBlockTV | Skips sponsor segments on the TV's YouTube app | Own VM |
 | Radarr, Sonarr, Bazarr, Seerr | Media library management and requests | Own VM, after drives |
 | Immich | Photos, shared with the second user | After drives |
 | Homepage | Dashboard with sign-in | Last |
+
+Homepage, the media management tools and Immich wait for the memory upgrade.
 
 ## Later
 

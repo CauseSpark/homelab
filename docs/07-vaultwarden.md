@@ -1,5 +1,7 @@
 # 07 Vaultwarden (password manager)
 
+> A one-minute timer on this VM sends an outbound heartbeat to the uptime checker. No inbound rule was added here (see [11 Monitoring](11-monitoring.md)).
+
 ## Goal
 
 A self-hosted password manager reachable only over the tailnet, with encrypted off-box backups and a restore that has been tested.

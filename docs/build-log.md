@@ -67,6 +67,11 @@ Real problems hit during the build and how they were resolved.
 | 61 | Shift and Ctrl did not work in the VM console | Probably the browser or console tab (not verified) | Used keys without modifiers, then ran commands through the guest agent |
 | 62 | The document web page timed out from the admin PC | Default-deny between zones and no allow rule yet | Added a rule for that one address and port |
 | 63 | Documents stayed down after a reboot | Docker started before the network share had mounted; ordering on the general remote-filesystem target was not enough | Ordered Docker after the share's own mount unit; the next reboot passed |
+| 64 | The management tool locked its first-run page | Its one-time setup window ran out | Restarted the container and finished setup straight away |
+| 65 | A new VM's firewall file was never written while the app was already running | A multi-line paste carried invisible terminal characters, so the command failed | Wrote the file with a single command and read it back |
+| 66 | A new web page would not have loaded | Its gateway rule was saved as Block instead of Allow | Checked the rule list, then changed the action |
+| 67 | The push notification topic appeared in a screenshot | The topic had been typed into the server address field, which is shown in clear text | Made a new random topic, moved both senders and the phone to it |
+| 68 | A heartbeat token appeared in a screenshot | The warning covered the edit page, but the monitor's main page shows it too | Deleted and recreated the monitor; screenshot only the monitor list |
 
 ## Lessons
 

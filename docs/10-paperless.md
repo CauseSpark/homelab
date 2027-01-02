@@ -23,6 +23,7 @@ The database password and secret key were generated inside the VM into a root-on
 - Gateway rule: Trusted to the VM's address, TCP 8000, placed above the block rule.
 - VM firewall: Input DROP; TCP 8000 from the Trusted subnet only.
 - Plain HTTP on the local network for now. No tailnet access yet.
+- Also allowed by the VM firewall: TCP 9001 from the Portainer VM and TCP 8000 from the uptime checker (see [11 Monitoring](11-monitoring.md)).
 
 ## Start order
 
@@ -37,10 +38,10 @@ The database password and secret key were generated inside the VM into a root-on
 - A new upload appeared on the NAS share.
 - After a VM reboot the web page loaded and the document was still there (the first reboot failed, see the build log).
 - The NAS share has a daily snapshot plan (05:00, 30 days) and a first snapshot.
+- The nightly backup included this VM. A restore to a spare ID with no network card started all three services, with the account and the document record present. The spare was then destroyed.
 
 ## Limits: test documents only for now
 
 - The nightly Proxmox backup covers the VM, **not** the files on the NAS share.
 - The share is on a single SSD. Its snapshots are on the same disk.
 - Neither the share nor the backups are encrypted (decision D27).
-- Not yet checked: a nightly backup that includes this VM, and a restore of it.

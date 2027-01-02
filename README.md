@@ -29,6 +29,8 @@ flowchart LR
     PVE --> CT4[Admin forwarder LXC<br/>Servers VLAN]
     PVE --> VM2[Paperless VM<br/>Servers VLAN]
     VM2 -->|SMB| NAS
+    PVE --> VM3[Portainer VM<br/>Servers VLAN]
+    PVE --> VM4[Uptime Kuma VM<br/>Servers VLAN]
     SW -->|native Printer 46| PR[Printer]
     TS((Tailnet)) -.-> CT2
     TS -.-> VM1
@@ -57,7 +59,7 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 | Component | Status |
 |---|---|
 | Gateway, switch, VLANs, zones | Done |
-| Firewall allow-rules (admin, NAS UI, Jellyfin, print, DNS, Paperless, RTSP) | Done and tightened; camera rules untested |
+| Firewall allow-rules (admin, NAS UI, Jellyfin, print, DNS, Paperless, Portainer, uptime checks, RTSP) | Done and tightened; camera rules untested |
 | Gateway admin page blocked from other zones | Done, one exception for the admin forwarder; tested from Servers |
 | NAS blocked from the internet at the firewall | Done and tested |
 | Two-factor sign-in on Proxmox and the NAS | Done |
@@ -69,9 +71,10 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 | Tailscale remote access (default-deny policy, Jellyfin forwarder, two users with narrow grants) | Done; TV and extra devices pending |
 | Password manager (Vaultwarden VM, tailnet-only, 2FA, encrypted backups, restore and reboot tested, SSH off, two users with 2FA) | Done; homelab passwords and the admin token rotated in; install folder and files root-owned |
 | DNS server with ad and threat filtering (Technitium) | Running; Servers, Trusted, Media and TVs use it, Guest and IoT set but untested; NAS blocked from its vendor's domains |
-| Nightly backups of every container and VM to the NAS | Done; one restore tested; failure alerts to phone and chat; unencrypted |
+| Nightly backups of every container and VM to the NAS | Done; password and document VM restores tested; failure alerts to phone and chat; unencrypted |
 | Documents (Paperless-ngx VM, files on the NAS) | Running from the admin PC; reboot tested; test documents only until there is a second copy and encryption |
-| Photos, media automation, cameras, monitoring, dashboard | Planned ([roadmap](docs/09-roadmap.md)) |
+| Container management and uptime checks (Portainer, Uptime Kuma) | Running; six monitors up, alerts to phone and chat |
+| Photos, media automation, cameras, host metrics, dashboard | Planned ([roadmap](docs/09-roadmap.md)) |
 | ISP gateway passthrough and management renumbering | Last step (outage and lockout risk) |
 
 ## Docs
@@ -86,5 +89,6 @@ Details: [network design](docs/01-network-design.md), [firewall policy](docs/02-
 - [08 DNS](docs/08-dns.md)
 - [09 Roadmap](docs/09-roadmap.md)
 - [10 Documents](docs/10-paperless.md)
+- [11 Monitoring](docs/11-monitoring.md)
 - [Decisions](docs/decisions.md)
 - [Build log: mistakes and fixes](docs/build-log.md)

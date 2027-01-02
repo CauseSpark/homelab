@@ -17,6 +17,9 @@ Zone-based firewall on the gateway. Custom zones default to **Block All** betwee
 | Trusted to DNS console | Trusted | Servers (DNS server only) | TCP 5380 | DNS server web console |
 | Trusted to DNS | Trusted | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Trusted to Paperless | Trusted | Servers (document VM only) | TCP 8000 | Document web UI |
+| Trusted to Portainer | Trusted | Servers (Portainer VM only) | TCP 9443 | Container management UI |
+| Trusted to Uptime Kuma | Trusted | Servers (uptime VM only) | TCP 3001 | Uptime check UI |
+| Uptime Kuma to Jellyfin | Servers (uptime VM only) | Media (Jellyfin only) | TCP 8096 | Health check |
 | Media to DNS | Media | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | TVs to DNS | TVs | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
 | Guest to DNS | Guest | Servers (DNS server only) | TCP/UDP 53 | Name resolution |
